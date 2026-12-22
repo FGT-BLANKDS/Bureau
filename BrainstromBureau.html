@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brainstorm Bureau — Student Result Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --ink: #141414;
+      --muted: #6B6B68;
+      --border: #E4E2DC;
+      --border-strong: #C9C6BE;
+      --accent: #141414;
+      --accent-soft: #EFECE6;
+      --danger: #9B2C2C;
+      --danger-soft: #FDF2F2;
+      --danger-border: #E6B8B8;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* Subtle editorial grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.024;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 9999;
+    }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 6vw;
+      background: rgba(250, 249, 246, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+    }
+
+    .brand-logo-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
+    }
+
+    .brand:hover .brand-logo-wrap {
+      transform: scale(1.06);
+      border-color: var(--ink);
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(165%) brightness(0.18);
+      mix-blend-mode: multiply;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .nav-link {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      font-family: var(--font-body);
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    /* Animated View Switching */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: viewEnter 0.45s var(--ease) both;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Hero staggered entry animations */
+    .anim-up {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp 0.7s var(--ease) forwards;
+    }
+
+    .delay-1 { animation-delay: 0.08s; }
+    .delay-2 { animation-delay: 0.18s; }
+    .delay-3 { animation-delay: 0.28s; }
+    .delay-4 { animation-delay: 0.38s; }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Home Page */
+    .home-stack {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 6rem 6vw 3.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.75rem;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 1.25rem 0 0.25rem;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 0.95rem;
+      padding: 0.35rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2.85rem, 6.8vw, 5.2rem);
+      line-height: 1.03;
+      letter-spacing: -0.025em;
+      max-width: 16ch;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+    }
+
+    .hero p {
+      max-width: 46ch;
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s ease;
+    }
+
+    .scroll-cue:hover {
+      color: var(--ink);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 28px;
+      background: var(--border-strong);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-line::after {
+      content: "";
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--ink);
+      animation: scrollPulse 2s var(--ease) infinite;
+    }
+
+    @keyframes scrollPulse {
+      0% { top: -100%; }
+      50% { top: 0%; }
+      100% { top: 100%; }
+    }
+
+    .cta-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.85rem, 4vw, 2.75rem);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(20, 20, 20, 0.03);
+      transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    }
+
+    .cta-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 24px 60px rgba(20, 20, 20, 0.05);
+    }
+
+    .cta-card h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      line-height: 1.1;
+      margin-bottom: 0.55rem;
+    }
+
+    .cta-card p {
+      color: var(--muted);
+      max-width: 44ch;
+      margin: 0 auto 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.82rem 1.75rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: #2B2B2B;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+      background: var(--bg);
+    }
+
+    .btn-arrow {
+      transition: transform 0.25s var(--ease);
+    }
+
+    .btn:hover .btn-arrow {
+      transform: translateX(4px);
+    }
+
+    /* Portal & Result Containers */
+    .portal-container,
+    .result-container {
+      min-height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 6.5rem 6vw 4rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin-bottom: 1.25rem;
+      font-family: var(--font-body);
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .back-btn:hover {
+      color: var(--ink);
+      transform: translateX(-3px);
+    }
+
+    .section-header {
+      margin-bottom: 1.35rem;
+    }
+
+    .section-header h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2rem, 3.8vw, 2.75rem);
+      line-height: 1.1;
+      margin-bottom: 0.3rem;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .form-card,
+    .result-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.5rem, 3.5vw, 2.4rem);
+      box-shadow: 0 18px 45px rgba(20, 20, 20, 0.03);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    select,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 0.78rem 0.92rem;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    select:focus,
+    input:focus {
+      background: var(--surface);
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .form-actions {
+      margin-top: 1.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: 1.15rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .error-banner.visible {
+      display: block;
+      animation: errorShake 0.32s var(--ease);
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Result Sheet */
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.25rem;
+      padding-bottom: 1.4rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .result-top h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      line-height: 1.05;
+      margin-bottom: 0.25rem;
+    }
+
+    .result-subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .status-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      padding: 1.35rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-item span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .meta-item strong {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .marks-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.25rem;
+    }
+
+    .marks-table th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding: 0.75rem 0.45rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .marks-table th.num,
+    .marks-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .marks-table td {
+      padding: 0.85rem 0.45rem;
+      font-size: 0.92rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .marks-table tbody tr {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: rowReveal 0.4s var(--ease) forwards;
+    }
+
+    @keyframes rowReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .marks-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .summary-strip {
+      margin-top: 1.4rem;
+      padding: 1.2rem 1.45rem;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .summary-box span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .summary-box strong {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .result-footer-actions {
+      margin-top: 1.45rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.65rem 6vw;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid,
+      .meta-grid,
+      .summary-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      header, footer, .back-btn, .result-footer-actions, body::before {
+        display: none !important;
+      }
+      .result-container {
+        padding: 0;
+        max-width: 100%;
+      }
+      .result-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .marks-table tbody tr {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="brand" id="brandHome" href="#home">
+      <span class="brand-logo-wrap">
+        <img
+          id="brandLogoImg"
+          class="brand-logo-img"
+          src="Brainstorm Bureau Logo tranparent  .jpg"
+          alt="Academia monochrome logo"
+        />
+      </span>
+      <span>Brainstorm Bureau</span>
+    </a>
+    <nav class="nav-actions">
+      <button type="button" class="nav-link" id="navHome">Home</button>
+      <button type="button" class="nav-link" id="navCheck">Check Result</button>
+    </nav>
+  </header>
+
+  <!-- VIEW 1: Home -->
+  <main id="view-home" class="view active">
+    <div class="home-stack">
+      <section class="hero">
+        <span class="eyebrow anim-up delay-1">2026 Final Exam</span>
+        <h1 class="anim-up delay-2">Clarity in every <em>result.</em></h1>
+        <p class="anim-up delay-3">
+          A quiet, distraction-free portal for viewing academic records, subject-wise marks, and totals.
+        </p>
+        <a href="#check-result-section" class="scroll-cue anim-up delay-4">
+          <span>Scroll</span>
+          <div class="scroll-line"></div>
+        </a>
+      </section>
+
+      <section id="check-result-section">
+        <div class="cta-card reveal">
+          <h2>Check your result</h2>
+          <p>
+            Select your name and previous year record, enter your roll number and class, and view the complete subject-wise total.
+          </p>
+          <button type="button" class="btn btn-primary" id="goToPortalBtn">
+            Check Your Result
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      ACADEMIA · STUDENT RESULT PORTAL
+    </footer>
+  </main>
+
+  <!-- VIEW 2: Lookup Form -->
+  <section id="view-portal" class="view">
+    <div class="portal-container">
+      <button type="button" class="back-btn" id="backToHomeBtn">← Back to home</button>
+
+      <div class="section-header">
+        <h2>Student Details</h2>
+        <p>Select your name and previous year, then enter your roll number and class.</p>
+      </div>
+
+      <div class="form-card">
+        <form id="resultForm" novalidate>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="studentName">Name</label>
+              <select id="studentName" required></select>
+            </div>
+
+            <div class="field">
+              <label for="previousRecord">Previous Year</label>
+              <select id="previousRecord" required>
+                <option value="2026 Final Exam" selected>2026 Final Exam</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="rollNo">Roll No.</label>
+              <input type="number" id="rollNo" placeholder="e.g. 04" min="1" required />
+            </div>
+
+            <div class="field full">
+              <label for="className">Class</label>
+              <input type="text" id="className" placeholder="e.g. 8" required />
+            </div>
+          </div>
+
+          <div id="formError" class="error-banner" role="alert"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="viewResultBtn">
+              View Result
+              <span class="btn-arrow">→</span>
+            </button>
+            <button type="reset" class="btn btn-secondary" id="clearFormBtn">Clear</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: Result Sheet -->
+  <section id="view-result" class="view">
+    <div class="result-container">
+      <button type="button" class="back-btn" id="backToPortalBtn">← Check another result</button>
+
+      <div class="result-sheet">
+        <div class="result-top">
+          <div>
+            <h2 id="resStudentName">A</h2>
+            <p class="result-subtitle" id="resSession">Academic Transcript</p>
+          </div>
+          <span class="status-badge" id="resStatusBadge">Recorded</span>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span>Class</span>
+            <strong id="resClass">8</strong>
+          </div>
+          <div class="meta-item">
+            <span>Roll No.</span>
+            <strong id="resRoll">12</strong>
+          </div>
+          <div class="meta-item">
+            <span>Previous Year</span>
+            <strong id="resPrevious">2026 Final Exam</strong>
+          </div>
+          <div class="meta-item">
+            <span>Grade</span>
+            <strong id="resGrade">—</strong>
+          </div>
+        </div>
+
+        <table class="marks-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th class="num">Marks</th>
+              <th class="num">Out of</th>
+              <th class="num">Grade</th>
+            </tr>
+          </thead>
+          <tbody id="resTableBody"></tbody>
+        </table>
+
+        <div class="summary-strip">
+          <div class="summary-box">
+            <span>Total Marks</span>
+            <strong id="resTotal">0 / 0</strong>
+          </div>
+          <div class="summary-box">
+            <span>Percentage</span>
+            <strong id="resPercent">0%</strong>
+          </div>
+          <div class="summary-box">
+            <span>Overall Grade</span>
+            <strong id="resOverallGrade">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-footer-actions">
+        <button type="button" class="btn btn-secondary" id="printBtn">Print Mark Sheet</button>
+        <button type="button" class="btn btn-primary" id="newLookupBtn">
+          New Lookup
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const SESSION_LABEL = "2026 Final Exam";
+
+    // Edit names, roll numbers, classes, and subject marks directly in this array.
+    // Includes "A" (Roll 12, Class 8) plus 20 additional entries ready for your names.
+    const STUDENT_RECORDS = [
+      {
+        name: "A",
+        roll: "12",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: [
+          { name: "Mathematics", marks: 90, total: 100 },
+          { name: "English", marks: 80, total: 100 },
+          { name: "Bangla", marks: 100, total: 100 },
+          { name: "Science", marks: 80, total: 100 },
+          { name: "Social Studies", marks: 90, total: 100 },
+          { name: "ICT", marks: 80, total: 100 }
+        ]
+      }, // <-- add a comma here
+      {
+        name: "B", // change to whatever name you want
+        roll: "13",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: [
+          { name: "Mathematics", marks: 85, total: 100 },
+          { name: "English", marks: 78, total: 100 },
+          { name: "Bangla", marks: 88, total: 100 },
+          { name: "Science", marks: 82, total: 100 },
+          { name: "Social Studies", marks: 84, total: 100 },
+          { name: "ICT", marks: 90, total: 100 }
+        ]
+      },
+   {
+        name: "C", // change to whatever name you want
+        roll: "18",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: [
+          { name: "Mathematics", marks: 85, total: 100 },
+          { name: "English", marks: 78, total: 100 },
+          { name: "Bangla", marks: 88, total: 100 },
+          { name: "Science", marks: 82, total: 100 },
+          { name: "Social Studies", marks: 84, total: 100 },
+          { name: "ICT", marks: 90, total: 100 }
+        ]
+      }
+    ];
+
+    const nameSelect = document.getElementById("studentName");
+    const prevSelect = document.getElementById("previousRecord");
+    const rollInput = document.getElementById("rollNo");
+    const classInput = document.getElementById("className");
+    const form = document.getElementById("resultForm");
+    const formError = document.getElementById("formError");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getLetterGrade(score) {
+      if (score >= 90) return "A+";
+      if (score >= 80) return "A";
+      if (score >= 70) return "A-";
+      if (score >= 60) return "B";
+      if (score >= 50) return "C";
+      if (score >= 40) return "D";
+      return "F";
+    }
+
+    function renderNameOptions() {
+      nameSelect.innerHTML =
+        `<option value="">Select name</option>` +
+        STUDENT_RECORDS.map(
+          s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`
+        ).join("");
+    }
+
+    renderNameOptions();
+
+    const views = {
+      home: document.getElementById("view-home"),
+      portal: document.getElementById("view-portal"),
+      result: document.getElementById("view-result")
+    };
+
+    function switchView(target) {
+      Object.values(views).forEach(v => v.classList.remove("active"));
+      if (views[target]) {
+        void views[target].offsetWidth;
+        views[target].classList.add("active");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const revealEls = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => observer.observe(el));
+
+    // Navigation
+    document.getElementById("brandHome").addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("home");
+    });
+    document.getElementById("navHome").addEventListener("click", () => switchView("home"));
+    document.getElementById("navCheck").addEventListener("click", () => {
+      formError.classList.remove("visible");
+      switchView("portal");
+    });
+    document.getElementById("goToPortalBtn").addEventListener("click", () => {
+      formError.classList.remove("visible");
+      switchView("portal");
+    });
+    document.getElementById("backToHomeBtn").addEventListener("click", () => switchView("home"));
+    document.getElementById("backToPortalBtn").addEventListener("click", () => switchView("portal"));
+    document.getElementById("newLookupBtn").addEventListener("click", () => switchView("portal"));
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    form.addEventListener("reset", () => {
+      formError.classList.remove("visible");
+      formError.textContent = "";
+    });
+
+    function showError(message) {
+      formError.textContent = message;
+      formError.classList.remove("visible");
+      void formError.offsetWidth;
+      formError.classList.add("visible");
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = nameSelect.value.trim();
+      const previous = prevSelect.value.trim();
+      const roll = rollInput.value.trim();
+      const className = classInput.value.trim();
+
+      if (!name || !previous || !roll || !className) {
+        showError("Please select Name and Previous Year, and enter Roll No. and Class.");
+        return;
+      }
+
+      const matchedRecord = STUDENT_RECORDS.find(
+        rec =>
+          rec.name.trim().toLowerCase() === name.toLowerCase() &&
+          String(rec.roll).trim() === roll &&
+          String(rec.className).trim().toLowerCase() === className.toLowerCase() &&
+          String(rec.previous || SESSION_LABEL).trim().toLowerCase() === previous.toLowerCase()
+      );
+
+      if (!matchedRecord) {
+        showError("No matching record found: Name, Roll No., or Class does not match the records in the code.");
+        return;
+      }
+
+      formError.classList.remove("visible");
+      formError.textContent = "";
+
+      const rows = matchedRecord.subjects || [];
+      const obtained = rows.reduce((sum, s) => sum + Number(s.marks || 0), 0);
+      const maxTotal = rows.reduce((sum, s) => sum + Number(s.total || 100), 0);
+      const pct = maxTotal ? ((obtained / maxTotal) * 100).toFixed(1) : "0.0";
+      const overallGrade = getLetterGrade(Number(pct));
+
+      document.getElementById("resStudentName").textContent = matchedRecord.name;
+      document.getElementById("resSession").textContent = `Academic Transcript · ${previous}`;
+      document.getElementById("resClass").textContent = matchedRecord.className;
+      document.getElementById("resRoll").textContent = matchedRecord.roll;
+      document.getElementById("resPrevious").textContent = previous;
+      document.getElementById("resGrade").textContent = overallGrade;
+
+      document.getElementById("resTableBody").innerHTML = rows.map((r, i) => `
+        <tr style="animation-delay: ${0.06 * i}s">
+          <td>${escapeHtml(r.name)}</td>
+          <td class="num">${Number(r.marks || 0)}</td>
+          <td class="num">${Number(r.total || 100)}</td>
+          <td class="num">${getLetterGrade(Number(r.marks || 0))}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("resTotal").textContent = `${obtained} / ${maxTotal}`;
+      document.getElementById("resPercent").textContent = `${pct}%`;
+      document.getElementById("resOverallGrade").textContent = overallGrade;
+
+      switchView("result");
+    });
+  </script>
+</body>
+</html>
