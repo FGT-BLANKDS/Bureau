@@ -366,7 +366,7 @@
     .portal-container,
     .result-container {
       min-height: 100vh;
-      max-width: 780px;
+      max-width: 840px;
       margin: 0 auto;
       padding: 6.5rem 6vw 4rem;
     }
@@ -532,9 +532,15 @@
       border: 1px solid var(--border-strong);
     }
 
+    .status-badge.failed {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
     .meta-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 1rem;
       padding: 1.35rem 0;
       border-bottom: 1px solid var(--border);
@@ -584,6 +590,11 @@
       padding: 0.85rem 0.45rem;
       font-size: 0.92rem;
       border-bottom: 1px solid var(--border);
+    }
+
+    .marks-table td.grade-fail {
+      color: var(--danger);
+      font-weight: 600;
     }
 
     .marks-table tbody tr {
@@ -650,6 +661,12 @@
       letter-spacing: 0.08em;
     }
 
+    @media (max-width: 760px) {
+      .meta-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (max-width: 640px) {
       .form-grid,
       .meta-grid,
@@ -688,7 +705,7 @@
           id="brandLogoImg"
           class="brand-logo-img"
           src="Brainstorm Bureau Logo tranparent  .jpg"
-          alt="Academia monochrome logo"
+          alt="Brainstorm Bureau monochrome logo"
         />
       </span>
       <span>Brainstorm Bureau</span>
@@ -718,7 +735,7 @@
         <div class="cta-card reveal">
           <h2>Check your result</h2>
           <p>
-            Select your name and previous year record, enter your roll number and class, and view the complete subject-wise total.
+            Select your name and previous year record, enter your previous roll number and class, and view the complete subject-wise total.
           </p>
           <button type="button" class="btn btn-primary" id="goToPortalBtn">
             Check Your Result
@@ -740,7 +757,7 @@
 
       <div class="section-header">
         <h2>Student Details</h2>
-        <p>Select your name and previous year, then enter your roll number and class.</p>
+        <p>Select your name and previous year, then enter your previous roll number and class.</p>
       </div>
 
       <div class="form-card">
@@ -759,8 +776,8 @@
             </div>
 
             <div class="field">
-              <label for="rollNo">Roll No.</label>
-              <input type="number" id="rollNo" placeholder="e.g. 04" min="1" required />
+              <label for="rollNo">Previous Roll No.</label>
+              <input type="number" id="rollNo" placeholder="e.g. 18" min="1" required />
             </div>
 
             <div class="field full">
@@ -791,10 +808,10 @@
       <div class="result-sheet">
         <div class="result-top">
           <div>
-            <h2 id="resStudentName">A</h2>
+            <h2 id="resStudentName">Student</h2>
             <p class="result-subtitle" id="resSession">Academic Transcript</p>
           </div>
-          <span class="status-badge" id="resStatusBadge">Recorded</span>
+          <span class="status-badge" id="resStatusBadge">Passed</span>
         </div>
 
         <div class="meta-grid">
@@ -803,8 +820,12 @@
             <strong id="resClass">8</strong>
           </div>
           <div class="meta-item">
-            <span>Roll No.</span>
-            <strong id="resRoll">12</strong>
+            <span>Roll No. (Prev)</span>
+            <strong id="resRoll">18</strong>
+          </div>
+          <div class="meta-item">
+            <span>Present Roll No.</span>
+            <strong id="resPresentRoll">—</strong>
           </div>
           <div class="meta-item">
             <span>Previous Year</span>
@@ -831,7 +852,7 @@
         <div class="summary-strip">
           <div class="summary-box">
             <span>Total Marks</span>
-            <strong id="resTotal">0 / 0</strong>
+            <strong id="resTotal">0 / 900</strong>
           </div>
           <div class="summary-box">
             <span>Percentage</span>
@@ -857,50 +878,204 @@
   <script>
     const SESSION_LABEL = "2026 Final Exam";
 
-    // Edit names, roll numbers, classes, and subject marks directly in this array.
-    // Includes "A" (Roll 12, Class 8) plus 20 additional entries ready for your names.
+    // Helper to keep all 10 subjects consistent across records (Total: 900 marks)
+    function makeSubjects(marks = {}) {
+      return [
+        { name: "Quran Majid", marks: marks.quranMajid ?? 0, total: 100 },
+        { name: "Arabic 1st", marks: marks.arabic1st ?? 0, total: 100 },
+        { name: "Arabic 2nd", marks: marks.arabic2nd ?? 0, total: 100 },
+        { name: "Math", marks: marks.math ?? 0, total: 100 },
+        { name: "English 1st", marks: marks.english1st ?? 0, total: 100 },
+        { name: "English 2nd", marks: marks.english2nd ?? 0, total: 50 },
+        { name: "Bangla 1st", marks: marks.bangla1st ?? 0, total: 100 },
+        { name: "Bangla 2nd", marks: marks.bangla2nd ?? 0, total: 50 },
+        { name: "Akaid & Fiqh", marks: marks.akaidFiqh ?? 0, total: 100 },
+        { name: "Science", marks: marks.science ?? 0, total: 100 }
+      ];
+    }
+
+    // roll = previous year's roll (used to check result)
+    // presentRoll = current/new class roll (shown on the result sheet)
     const STUDENT_RECORDS = [
       {
-        name: "A",
-        roll: "12",
-        className: "8",
-        previous: SESSION_LABEL,
-        subjects: [
-          { name: "Mathematics", marks: 90, total: 100 },
-          { name: "English", marks: 80, total: 100 },
-          { name: "Bangla", marks: 100, total: 100 },
-          { name: "Science", marks: 80, total: 100 },
-          { name: "Social Studies", marks: 90, total: 100 },
-          { name: "ICT", marks: 80, total: 100 }
-        ]
-      }, // <-- add a comma here
-      {
-        name: "B", // change to whatever name you want
-        roll: "13",
-        className: "8",
-        previous: SESSION_LABEL,
-        subjects: [
-          { name: "Mathematics", marks: 85, total: 100 },
-          { name: "English", marks: 78, total: 100 },
-          { name: "Bangla", marks: 88, total: 100 },
-          { name: "Science", marks: 82, total: 100 },
-          { name: "Social Studies", marks: 84, total: 100 },
-          { name: "ICT", marks: 90, total: 100 }
-        ]
-      },
-   {
-        name: "C", // change to whatever name you want
+        name: "Sakibul Hassan",
         roll: "18",
+        presentRoll: "1",
         className: "8",
         previous: SESSION_LABEL,
-        subjects: [
-          { name: "Mathematics", marks: 85, total: 100 },
-          { name: "English", marks: 78, total: 100 },
-          { name: "Bangla", marks: 88, total: 100 },
-          { name: "Science", marks: 82, total: 100 },
-          { name: "Social Studies", marks: 84, total: 100 },
-          { name: "ICT", marks: 90, total: 100 }
-        ]
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Mubin Khan",
+        roll: "18",
+        presentRoll: "2",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Emran",
+        roll: "18",
+        presentRoll: "3",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "MD Limon",
+        roll: "18",
+        presentRoll: "4",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Azim",
+        roll: "18",
+        presentRoll: "5",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 32
+        })
+      },
+      {
+        name: "Mubin Howladar",
+        roll: "18",
+        presentRoll: "6",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Nasrullah",
+        roll: "18",
+        presentRoll: "7",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Muhibullah",
+        roll: "18",
+        presentRoll: "8",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Ashikur Rahman",
+        roll: "18",
+        presentRoll: "9",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Ebrahim",
+        roll: "18",
+        presentRoll: "10",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Minhaj",
+        roll: "18",
+        presentRoll: "11",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Tarikul Islam",
+        roll: "18",
+        presentRoll: "12",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Emam Hossain",
+        roll: "18",
+        presentRoll: "13",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Abu Sayed",
+        roll: "18",
+        presentRoll: "14",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
+      },
+      {
+        name: "Taqi Billah",
+        roll: "18",
+        presentRoll: "15",
+        className: "8",
+        previous: SESSION_LABEL,
+        subjects: makeSubjects({
+          quranMajid: 85, arabic1st: 80, arabic2nd: 82, math: 85,
+          english1st: 78, english2nd: 40, bangla1st: 88, bangla2nd: 42,
+          akaidFiqh: 84, science: 82
+        })
       }
     ];
 
@@ -919,13 +1094,18 @@
         .replace(/"/g, "&quot;");
     }
 
-    function getLetterGrade(score) {
-      if (score >= 90) return "A+";
-      if (score >= 80) return "A";
-      if (score >= 70) return "A-";
-      if (score >= 60) return "B";
-      if (score >= 50) return "C";
-      if (score >= 40) return "D";
+    function normalizeInput(val) {
+      return String(val).trim().replace(/^0+(?=\d)/, "").toLowerCase();
+    }
+
+    function getLetterGrade(score, total = 100) {
+      const pct = total > 0 ? (Number(score) / Number(total)) * 100 : 0;
+      if (pct >= 80) return "A+";
+      if (pct >= 70) return "A";
+      if (pct >= 60) return "A-";
+      if (pct >= 50) return "B";
+      if (pct >= 40) return "C";
+      if (pct >= 33) return "D";
       return "F";
     }
 
@@ -964,7 +1144,6 @@
     }, { threshold: 0.15 });
     revealEls.forEach(el => observer.observe(el));
 
-    // Navigation
     document.getElementById("brandHome").addEventListener("click", (e) => {
       e.preventDefault();
       switchView("home");
@@ -1004,20 +1183,20 @@
       const className = classInput.value.trim();
 
       if (!name || !previous || !roll || !className) {
-        showError("Please select Name and Previous Year, and enter Roll No. and Class.");
+        showError("Please select Name and Previous Year, and enter Previous Roll No. and Class.");
         return;
       }
 
       const matchedRecord = STUDENT_RECORDS.find(
         rec =>
           rec.name.trim().toLowerCase() === name.toLowerCase() &&
-          String(rec.roll).trim() === roll &&
-          String(rec.className).trim().toLowerCase() === className.toLowerCase() &&
+          normalizeInput(rec.roll) === normalizeInput(roll) &&
+          normalizeInput(rec.className) === normalizeInput(className) &&
           String(rec.previous || SESSION_LABEL).trim().toLowerCase() === previous.toLowerCase()
       );
 
       if (!matchedRecord) {
-        showError("No matching record found: Name, Roll No., or Class does not match the records in the code.");
+        showError("No matching record found: Name, Previous Roll No., or Class does not match the records in the code.");
         return;
       }
 
@@ -1028,23 +1207,34 @@
       const obtained = rows.reduce((sum, s) => sum + Number(s.marks || 0), 0);
       const maxTotal = rows.reduce((sum, s) => sum + Number(s.total || 100), 0);
       const pct = maxTotal ? ((obtained / maxTotal) * 100).toFixed(1) : "0.0";
-      const overallGrade = getLetterGrade(Number(pct));
+
+      const hasFailed = rows.some(s => getLetterGrade(s.marks, s.total) === "F");
+      const overallGrade = hasFailed ? "F" : getLetterGrade(Number(pct), 100);
 
       document.getElementById("resStudentName").textContent = matchedRecord.name;
       document.getElementById("resSession").textContent = `Academic Transcript · ${previous}`;
       document.getElementById("resClass").textContent = matchedRecord.className;
       document.getElementById("resRoll").textContent = matchedRecord.roll;
+      document.getElementById("resPresentRoll").textContent = matchedRecord.presentRoll || "—";
       document.getElementById("resPrevious").textContent = previous;
       document.getElementById("resGrade").textContent = overallGrade;
 
-      document.getElementById("resTableBody").innerHTML = rows.map((r, i) => `
-        <tr style="animation-delay: ${0.06 * i}s">
-          <td>${escapeHtml(r.name)}</td>
-          <td class="num">${Number(r.marks || 0)}</td>
-          <td class="num">${Number(r.total || 100)}</td>
-          <td class="num">${getLetterGrade(Number(r.marks || 0))}</td>
-        </tr>
-      `).join("");
+      const statusBadge = document.getElementById("resStatusBadge");
+      statusBadge.textContent = hasFailed ? "Failed" : "Passed";
+      statusBadge.classList.toggle("failed", hasFailed);
+
+      document.getElementById("resTableBody").innerHTML = rows.map((r, i) => {
+        const subGrade = getLetterGrade(r.marks, r.total);
+        const failClass = subGrade === "F" ? " grade-fail" : "";
+        return `
+          <tr style="animation-delay: ${0.05 * i}s">
+            <td>${escapeHtml(r.name)}</td>
+            <td class="num">${Number(r.marks || 0)}</td>
+            <td class="num">${Number(r.total || 100)}</td>
+            <td class="num${failClass}">${subGrade}</td>
+          </tr>
+        `;
+      }).join("");
 
       document.getElementById("resTotal").textContent = `${obtained} / ${maxTotal}`;
       document.getElementById("resPercent").textContent = `${pct}%`;
